@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleName</key><string>Better Pace</string>
+	<key>CFBundleDisplayName</key><string>Better Pace</string>
+	<key>CFBundleIdentifier</key><string>com.chriscordon.pace</string>
+	<key>CFBundleExecutable</key><string>Pace</string>
+	<key>CFBundlePackageType</key><string>APPL</string>
+	<key>CFBundleShortVersionString</key><string>1.0</string>
+	<key>CFBundleVersion</key><string>1</string>
+	<key>CFBundleIconFile</key><string>AppIcon</string>
+	<key>LSMinimumSystemVersion</key><string>26.0</string>
+	<key>LSApplicationCategoryType</key><string>public.app-category.video</string>
+	<key>NSHighResolutionCapable</key><true/>
+	<key>NSMicrophoneUsageDescription</key><string>Better Pace listens to you read so the prompter can follow your voice. Audio stays on this Mac.</string>
+	<key>NSSpeechRecognitionUsageDescription</key><string>Better Pace uses on-device speech recognition to keep your place in the script. Nothing is sent off this Mac.</string>
+	<key>CFBundleDocumentTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeName</key><string>Script</string>
+			<key>CFBundleTypeRole</key><string>Editor</string>
+			<key>LSHandlerRank</key><string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>public.plain-text</string>
+				<string>org.openxmlformats.wordprocessingml.document</string>
+				<string>public.rtf</string>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

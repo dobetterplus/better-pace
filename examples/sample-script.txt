@@ -1,0 +1,13 @@
+[Look at the camera and smile.]
+
+Hi, and welcome. This is a short practice script for trying out Better Pace.
+
+Read it at your normal speed. If you skip a word or pause to think, the prompter waits for you and picks up when you start talking again.
+
+[Pause here for a breath.]
+
+Anything in square brackets is a note to yourself. You will see it on screen, but you do not say it out loud.
+
+When you reach the end, try it again a little faster, then a little slower. The prompter should keep up either way.
+
+[Wave goodbye.]
