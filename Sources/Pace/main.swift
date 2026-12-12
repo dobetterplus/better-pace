@@ -8,6 +8,7 @@ MainActor.assumeIsolated {
         Snapshot.render(to: URL(fileURLWithPath: args[i + 1]), script: script)
         exit(0)
     }
+    if args.contains("--selftest") { exit(SelfTest.run()) }
     let app = NSApplication.shared
     let delegate = AppDelegate()
     app.delegate = delegate

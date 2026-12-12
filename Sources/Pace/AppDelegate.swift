@@ -44,14 +44,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         controlWindow.title = "Better Pace"
         controlWindow.titleVisibility = .hidden
         controlWindow.titlebarAppearsTransparent = true
-        controlWindow.appearance = NSAppearance(named: .darkAqua)
-        controlWindow.backgroundColor = NSColor(red: 0.086, green: 0.086, blue: 0.098, alpha: 1)
+        controlWindow.backgroundColor = Theme.canvasNS   // follows the system light/dark appearance
         controlWindow.contentMinSize = NSSize(width: 900, height: 620)
         // An empty unified toolbar makes the title bar 52pt tall so the window buttons sit
         // centered in Pace's own top bar.
         controlWindow.toolbar = NSToolbar(identifier: "PaceToolbar")
         controlWindow.toolbarStyle = .unified
-        controlWindow.contentView = NSHostingView(rootView: ControlView(state: state))
+        let hosting = DropHostingView(rootView: ControlView(state: state))
+        hosting.state = state
+        controlWindow.contentView = hosting
+        Theme.registerFonts()
         controlWindow.setFrameAutosaveName("PaceControl")
         if !controlWindow.setFrameUsingName("PaceControl") { controlWindow.center() }
         controlWindow.isReleasedWhenClosed = false
@@ -101,6 +103,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
         controlWindow.makeKeyAndOrderFront(nil)   // the control window stays in front
         NSApp.activate()
+        if state.text.isEmpty { focusEditor() }   // nothing open yet: the cursor starts in the script box
 
         if args.contains("--test-mic") {
             state.beginTestLog(arg("--log") ?? NSTemporaryDirectory() + "pace-test.log")
@@ -266,6 +269,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     private func handle(_ event: NSEvent) -> Bool {
+        let mods = event.modifierFlags.intersection([.command, .control, .option, .shift])
+        if mods == .command, event.charactersIgnoringModifiers?.lowercased() == "v",
+           NSApp.keyWindow === controlWindow, controlWindow.attachedSheet == nil {
+            // Cmd+V with the script box focused pastes into it as usual; anywhere else it replaces the script.
+            if let editor = controlWindow.firstResponder as? NSTextView, editor.isEditable { return false }
+            state.pasteFromClipboard()
+            return true
+        }
         if !event.modifierFlags.intersection([.command, .control, .option]).isEmpty { return false }
         if let editor = NSApp.keyWindow?.firstResponder as? NSTextView, editor.isEditable {
             if event.keyCode == 53 {   // Esc leaves the script editor
@@ -312,6 +323,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
         let fileItem = NSMenuItem()
         let fileMenu = NSMenu(title: "File")
+        fileMenu.addItem(withTitle: "New Script", action: #selector(newScript), keyEquivalent: "n").target = self
         fileMenu.addItem(withTitle: "Open Script…", action: #selector(openScript), keyEquivalent: "o").target = self
         fileMenu.addItem(withTitle: "Save", action: #selector(saveScript), keyEquivalent: "s").target = self
         fileItem.submenu = fileMenu
@@ -324,7 +336,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         editMenu.addItem(.separator())
         editMenu.addItem(withTitle: "Cut", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
         editMenu.addItem(withTitle: "Copy", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
-        editMenu.addItem(withTitle: "Paste", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+        editMenu.addItem(withTitle: "Paste", action: #selector(pasteMenu), keyEquivalent: "v").target = self
         editMenu.addItem(withTitle: "Select All", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
         editItem.submenu = editMenu
         main.addItem(editItem)
@@ -350,6 +362,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         NSApp.mainMenu = main
     }
 
+    /// Puts the typing cursor in the script box.
+    func focusEditor() {
+        func find(_ v: NSView) -> NSTextView? {
+            if let t = v as? ScriptTextView { return t }
+            for s in v.subviews { if let t = find(s) { return t } }
+            return nil
+        }
+        if let root = controlWindow.contentView, let tv = find(root) { controlWindow.makeFirstResponder(tv) }
+    }
+
+    /// Edit > Paste: into the script box when it has the cursor, otherwise it replaces the script.
+    @objc private func pasteMenu() {
+        if let editor = NSApp.keyWindow?.firstResponder as? NSTextView, editor.isEditable { editor.paste(nil) }
+        else if NSApp.keyWindow === controlWindow { state.pasteFromClipboard() }
+    }
+    @objc private func newScript() { state.newScript() }
     @objc private func openScript() { state.showOpenPanel() }
     @objc private func saveScript() { state.save() }
     @objc private func toggleListening() { state.toggleListening() }

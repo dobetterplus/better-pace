@@ -162,6 +162,62 @@ final class AppState: ObservableObject {
         status = "Loaded \(url.lastPathComponent): \(script.beats.count) beats."
     }
 
+    /// Puts pasted or dropped text in as the script, with no file behind it yet ("untitled").
+    func loadText(_ new: String, untitled: Bool = true) {
+        loading = true
+        text = new
+        loading = false
+        reparse()
+        fileURL = nil
+        edited = untitled && !new.isEmpty
+        reset()
+        status = new.isEmpty ? "New empty script." : "Pasted script: \(script.beats.count) beats. Save keeps it as a file."
+    }
+
+    static let scriptExtensions: Set<String> = ["txt", "text", "md", "rtf", "rtfd", "docx", "doc"]
+
+    private static func droppedFile(_ pb: NSPasteboard) -> URL? {
+        let urls = pb.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL]
+        return urls?.first
+    }
+
+    static func canAcceptDrop(_ pb: NSPasteboard) -> Bool {
+        if let url = droppedFile(pb) { return scriptExtensions.contains(url.pathExtension.lowercased()) }
+        return !(pb.string(forType: .string) ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    /// Text or a .txt/.rtf/.docx file dropped on the window: loads it as the script.
+    @discardableResult
+    func handleDrop(_ pb: NSPasteboard) -> Bool {
+        guard Self.canAcceptDrop(pb) else {
+            status = "Drop plain text or a .txt, .rtf or .docx file."
+            return false
+        }
+        guard confirmDiscardChanges() else { return false }
+        if let url = Self.droppedFile(pb) { open(url) } else { loadText(pb.string(forType: .string) ?? "") }
+        return true
+    }
+
+    /// The Paste button, and Cmd+V when the script box isn't focused: the clipboard's text becomes the script.
+    @discardableResult
+    func pasteFromClipboard(_ pb: NSPasteboard = .general) -> Bool {
+        guard let clip = pb.string(forType: .string),
+              !clip.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            status = "Nothing to paste: copy your script text first."
+            return false
+        }
+        guard confirmDiscardChanges() else { return false }
+        loadText(clip)
+        return true
+    }
+
+    /// The New button: an empty script, cursor in the box.
+    func newScript() {
+        guard confirmDiscardChanges() else { return }
+        loadText("", untitled: false)
+        AppDelegate.shared?.focusEditor()
+    }
+
     func showOpenPanel() {
         guard confirmDiscardChanges() else { return }
         let panel = NSOpenPanel()

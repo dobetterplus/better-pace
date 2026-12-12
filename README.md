@@ -9,7 +9,8 @@ A Mac teleprompter that follows your voice. It listens while you read and scroll
 - Shows your script in a prompter window and underlines the word you're on.
 - Listens through the microphone with Apple's on-device speech recognition. Audio stays on your Mac.
 - Handles skipped words, ad-libs and recognizer slips without losing your place.
-- Opens plain text scripts (.txt), and also RTF and Word files.
+- Takes a script however you have it: paste it (Cmd+V anywhere in the window, or the Paste button), type it, open a file, or drop text or a .txt, .rtf, .docx or .md file onto the window.
+- Follows your Mac's light or dark mode. The reading view stays black so it reads well through teleprompter glass.
 
 ## Requirements
 
@@ -47,6 +48,6 @@ There is a short example in `examples/sample-script.txt`.
 
 ## License
 
-Code is MIT licensed, see `LICENSE`.
+Code is MIT licensed, see `LICENSE`. The Sora fonts in `Resources/Fonts` are under the SIL Open Font License, see `Resources/Fonts/OFL.txt`.
 
-The DoBetter name, logo and app icons (including `AppIcon.icns` and `icon-art.swift`) are not covered by the license. Please don't use them for your own releases.
+The DoBetter name, logo and app icons (including `AppIcon.icns`, `icon-art.swift` and the `DoBetterLogo` images) are not covered by the license. Please don't use them for your own releases.

@@ -220,7 +220,8 @@ final class PrompterView: NSView {
             let y = origin.y + rect.minY
             guard y > -rect.height, y < bounds.height else { continue }
             var size = max(14, CGFloat(state.fontSize) * 0.3)
-            let color = beat.id == current ? markerColor : NSColor(white: 0.45, alpha: 1)
+            let color = beat.id == current ? NSColor(red: 0.373, green: 0.667, blue: 0.961, alpha: 1)   // brand light blue #5faaf5
+                : NSColor(red: 0.086, green: 0.4, blue: 0.729, alpha: 1)                          // brand blue #1666ba
             func label() -> NSAttributedString {
                 NSAttributedString(string: "\(beat.id + 1)", attributes: [
                     .font: NSFont.monospacedDigitSystemFont(ofSize: size, weight: .medium), .foregroundColor: color])

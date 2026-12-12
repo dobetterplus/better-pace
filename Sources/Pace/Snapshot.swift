@@ -10,6 +10,8 @@ enum Snapshot {
         app.setActivationPolicy(.prohibited)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
 
+        Theme.registerFonts()
+        Theme.drawFakeLights = true
         let state = AppState.shared
         state.loadForSnapshot(script)
         state.micName = "Built-in Microphone"
@@ -28,8 +30,14 @@ enum Snapshot {
         capture(prompter, size: NSSize(width: 1100, height: 650), appearance: nil,
                 to: folder.appendingPathComponent("glass.png"))
 
-        capture(NSHostingView(rootView: ControlView(state: state)), size: NSSize(width: 1200, height: 760),
-                appearance: NSAppearance(named: .darkAqua), to: folder.appendingPathComponent("control.png"))
+        // The control window in both looks. control.png is the dark one (tools/make-screenshot.py uses it).
+        for (name, look) in [("control-light", NSAppearance.Name.aqua), ("control-dark", NSAppearance.Name.darkAqua)] {
+            capture(NSHostingView(rootView: ControlView(state: state)), size: NSSize(width: 1200, height: 760),
+                    appearance: NSAppearance(named: look), to: folder.appendingPathComponent("\(name).png"))
+        }
+        try? FileManager.default.removeItem(at: folder.appendingPathComponent("control.png"))
+        try? FileManager.default.copyItem(at: folder.appendingPathComponent("control-dark.png"),
+                                          to: folder.appendingPathComponent("control.png"))
     }
 
     /// Renders `view` at 2x inside a borderless window parked far off screen.

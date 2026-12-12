@@ -9,6 +9,10 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp .build/release/Pace "$APP/Contents/MacOS/Pace"
 cp Info.plist "$APP/Contents/Info.plist"
 [ -f AppIcon.icns ] && cp AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
+# DoBetter house look: the real logo and the Sora type.
+cp Resources/DoBetterLogo-light.png Resources/DoBetterLogo-dark.png "$APP/Contents/Resources/"
+mkdir -p "$APP/Contents/Resources/Fonts"
+cp Resources/Fonts/Sora-*.ttf "$APP/Contents/Resources/Fonts/"
 # Stable local signature so macOS remembers the mic/speech permission across rebuilds.
 # Falls back to ad-hoc signing ("-") when that identity is not installed; macOS may then ask for mic/speech permission again after each rebuild.
 SIGN_ID="Notetaker Local Signing"
